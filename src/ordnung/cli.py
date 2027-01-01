@@ -9,6 +9,7 @@ from pathlib import Path
 from ordnung.check import check
 from ordnung.compose import ComposeError, compose, declared_skills, project_from_file
 from ordnung.skills import install_skills
+from ordnung.scaffold import init_project
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -51,6 +52,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     check_cmd = sub.add_parser("check", help="verify a committed AGENTS.md matches its source")
     add_common(check_cmd)
+
+    init_cmd = sub.add_parser(
+        "init", help="scaffold a delta for a new project and compose it"
+    )
+    init_cmd.add_argument("project", help="new project id (lowercase letters, digits, hyphens)")
+    init_cmd.add_argument("--language", default="python", help="language template to use")
+    init_cmd.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="ordnung source root")
+    init_cmd.add_argument("--repo", type=Path, default=None, help="target repository (default: cwd)")
     return parser
 
 
@@ -61,6 +70,16 @@ def _target(args: argparse.Namespace) -> Path:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "init":
+            delta = init_project(args.root, args.project, args.language)
+            text = compose(args.root, args.project)
+            target = (args.repo or Path.cwd()) / "AGENTS.md"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            print(f"created {delta}")
+            print(f"composed {args.project} -> {target}")
+            print("next: fill in the delta's placeholders, then `ordnung compose` in the repo")
+            return 0
         if args.command == "compose":
             target = _target(args)
             project = args.project or project_from_file(target)

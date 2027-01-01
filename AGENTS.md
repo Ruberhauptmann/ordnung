@@ -33,6 +33,7 @@ slop case study: files short, scannable, under the core budgets.
 ### Commands
 
 - Test: `uv run pytest -q`
+- New project: `ordnung init <name> --repo <path> [--language <lang>]`
 - Compose the fixture's AGENTS.md: `ordnung compose --project fixture
   --output evals/fixture-agents.md`
 - Drift gate: `ordnung check --project fixture --output evals/fixture-agents.md`

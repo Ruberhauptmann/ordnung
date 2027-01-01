@@ -51,7 +51,10 @@ AGENTS.md                this repo, governed by its own system (dogfooded)
 
 Point any project at this system:
 
-1. Draft the project's delta (`projects/<name>.md`; the `project-onboarding`
+1. Brand-new project: `ordnung init <name> --repo <path>` scaffolds the delta
+   (honest placeholders, no invented invariants) and composes immediately;
+   fill the placeholders as reality appears, then recompose. Existing
+   project: draft the delta (`projects/<name>.md`; the `project-onboarding`
    skill does the surveying), then compose its root `AGENTS.md`:
 
        ordnung compose --project <name> --repo <path-to-project>

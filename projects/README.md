@@ -24,5 +24,7 @@ would not run in the project, and say why in a line above the section.
 and required sections.
 
 Because deltas live here, a project's `AGENTS.md` can always be regenerated
-from the central source, and hand-edits are detectable.
+from the central source, and hand-edits are detectable. `ordnung init <name>`
+scaffolds a new delta with honest placeholders; it refuses to overwrite an
+existing one.
 
