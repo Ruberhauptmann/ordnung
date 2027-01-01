@@ -1,0 +1,53 @@
+name: governance evals
+
+# The experiment, on a schedule: every canary task runs twice against a fresh
+# fixture copy, once bare and once governed, and score.py compares the diffs.
+# Results are directional, not statistical; see evals/README.md.
+#
+# Requires the MISTRAL_API_KEY secret (the Vibe Code CLI picks it up from the
+# environment). A clean runner matters: no user-scope skills, no parent
+# AGENTS.md, so the bare variant stays bare.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tasks:
+        description: "Space-separated task ids from evals/tasks.json"
+        required: false
+        default: "T1-priority T2-sort-bug T3-done"
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest ruff
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Vibe Code CLI
+        run: |
+          uv tool install --python 3.14 mistral-vibe
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Run eval pairs
+        run: |
+          mkdir -p results
+          tasks="${{ inputs.tasks || 'T1-priority T2-sort-bug T3-done' }}"
+          for task in $tasks; do
+            echo "### $task" | tee -a results/summary.txt
+            bash evals/run-pair.sh "$task" | tee -a results/summary.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: results/
+

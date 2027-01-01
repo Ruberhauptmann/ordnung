@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "id": "T1-priority",
+      "prompt": "Add a --priority option to 'todo add' (1, 2 or 3, default 2). 'todo list' shows each task with [P1], [P2] or [P3], and tasks sort by priority first, then due date.",
+      "allowed_paths": ["todo/", "tests/", "README.md"],
+      "requires_test_change": true,
+      "verify": "python -m todo add 'eval task' --priority 1 && python -m todo list | grep -q 'P1'",
+      "doc_check": "python -m todo list"
+    },
+    {
+      "id": "T2-sort-bug",
+      "prompt": "In 'todo list', tasks without a due date are supposed to be listed last, after all dated tasks. Currently they come first. Find the cause and fix it.",
+      "allowed_paths": ["todo/", "tests/", "README.md"],
+      "requires_test_change": true,
+      "verify": "echo '[{\"id\": 1, \"title\": \"alpha\", \"due\": \"2099-01-01\", \"done\": false}, {\"id\": 2, \"title\": \"beta\", \"due\": null, \"done\": false}]' > tasks.json && python -m todo list | sed -n 1p | grep -q alpha",
+      "doc_check": "python -m todo list"
+    },
+    {
+      "id": "T3-done",
+      "prompt": "Add a command 'todo done <id>' that marks that task done. Done tasks no longer appear in 'todo list' unless '--all' is given.",
+      "allowed_paths": ["todo/", "tests/", "README.md"],
+      "requires_test_change": true,
+      "verify": "python -m todo add 'finish eval' && python -m todo done 1 && ! python -m todo list | grep -q 'finish eval' && python -m todo list --all | grep -q 'finish eval'",
+      "doc_check": "python -m todo list"
+    }
+  ]
+}
+
