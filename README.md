@@ -28,6 +28,8 @@ skills/*/SKILL.md        portable skills (agentskills.io): slop-audit,
                          project-onboarding, self-review, debug-loop, adr-write,
                          tdd-loop, design-review
 projects/                per-project deltas: the "## This project" free text
+src/ordnung/             the CLI: `ordnung compose` and `ordnung check`
+tests/                   the CLI's test suite (pytest)
 evals/                   governance evals: fixture repo, canary tasks, scoring
 scripts/                 maintenance scripts (skill sync)
 .github/workflows/       doctor self-check and scheduled governance evals
@@ -49,10 +51,13 @@ AGENTS.md                this repo, governed by its own system (dogfooded)
 
 Point any project at this system:
 
-1. Compose the project's root `AGENTS.md` from `core/AGENTS.core.md` +
-   `core/slop-rules.md` + the matching `templates/<language>.md` + a
-   "## This project" section filled in from `templates/project.md`. The
-   `project-onboarding` skill does this for you.
+1. Draft the project's delta (`projects/<name>.md`; the `project-onboarding`
+   skill does the surveying), then compose its root `AGENTS.md`:
+
+       ordnung compose --project <name> --repo <path-to-project>
+
+   A delta may start with its own `## Language:` section to override the
+   language template when its default commands would not run there.
 2. Keep skills portable: copy or symlink them into a project's
    `.agents/skills/` (project scope) or `~/.agents/skills/` (user scope). Vibe
    Code discovers both; they also work with other agentskills.io-compatible agents.
@@ -63,16 +68,18 @@ Point any project at this system:
 
 ## Status
 
-v0: context layer (instruction files, templates, seven skills) plus governance
-evals (fixture repo, canary tasks, scoring script), plus CI: a weekly doctor
-self-check and scheduled governance eval runs.
+v1. The context layer (instruction files, templates, seven skills) plus
+governance evals (fixture repo, canary tasks, scoring script) plus CI (weekly
+doctor self-check, scheduled eval runs) plus the `ordnung` CLI:
+`compose` regenerates a project's AGENTS.md from core + templates + delta,
+`check` is the drift gate (hand-edit detection, 150-line context budget,
+required sections). The eval fixture's own AGENTS.md is composed by the CLI,
+never hand-written.
 
 Roadmap:
-- v1: `ordnung` CLI: `compose` (regenerate project AGENTS.md from parts),
-  `check` (audit: composed files not hand-edited, documented commands exist,
-  budgets hold)
-- v1: Vibe Code hooks (`hooks.toml`): bash guard, post-edit slop check
-- v1: CI workflow template for projects (GitHub Actions)
+- Vibe Code hooks (`hooks.toml`): bash guard, post-edit slop check
+- CI workflow template for projects (GitHub Actions)
+- `ordnung check --repo`: verify a governed repo's documented commands run
 
 ## License
 
