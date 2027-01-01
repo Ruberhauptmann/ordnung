@@ -28,3 +28,15 @@ from the central source, and hand-edits are detectable. `ordnung init <name>`
 scaffolds a new delta with honest placeholders; it refuses to overwrite an
 existing one.
 
+## Findings from real onboarding
+
+- **Pre-code repos compose ghost commands.** `ordnung init` keeps the language
+  template, whose commands (`uv sync`, ...) do not run until the package
+  exists, so the composed file violates doc-truth from day one. The honest fix
+  is the structural language override: state the pre-code status and the
+  toolchain that will apply (pattern: `phystrack.md`).
+- **The 150-line context budget shapes delta authoring.** `ordnung check`
+  fails composed files over 150 lines; the filled `saboga-api` delta composes
+  to 149. Keep sections telegraphic; the language override doubles as the
+  budget valve (the python template's 25 lines became 9 in `phystrack.md`).
+
