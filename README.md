@@ -49,6 +49,14 @@ AGENTS.md                this repo, governed by its own system (dogfooded)
 
 ## Usage
 
+Install the CLI from a clone of this repo (editable, so `git pull` is the
+update mechanism):
+
+    uv tool install -e .
+
+For development of ordnung itself: `uv sync`, then `uv run pytest -q` and
+`uv run ordnung ...`.
+
 Point any project at this system:
 
 1. Draft the project's delta (`projects/<name>.md`; the `project-onboarding`

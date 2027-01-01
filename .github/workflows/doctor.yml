@@ -59,12 +59,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
-      - run: python -m ruff check .
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run pytest -q
+      - run: uv run ruff check .
       - name: Drift gate on the composed fixture
-        run: ordnung check --project fixture --output evals/fixture-agents.md
+        run: uv run ordnung check --project fixture --output evals/fixture-agents.md
 
