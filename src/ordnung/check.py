@@ -11,7 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ordnung.compose import compose
+from ordnung.compose import compose, declared_skills, project_from_file
+from ordnung.skills import skills_in_sync
 
 CONTEXT_BUDGET = 150
 REQUIRED_SECTIONS = ("## This project", "### Invariants", "### Escalation list")
@@ -25,7 +26,7 @@ class Report:
 
 def check(
     root: Path,
-    project: str,
+    project: str | None,
     repo: Path | None = None,
     output: Path | None = None,
 ) -> Report:
@@ -33,10 +34,20 @@ def check(
 
     ``root`` is the ordnung repository; ``repo`` the governed repository whose
     ``AGENTS.md`` is checked, or ``output`` an explicit file path (used for
-    composed files kept outside their repo, like the eval fixture).
+    composed files kept outside their repo, like the eval fixture). When
+    ``project`` is None, it is inferred from the target file's title line.
     """
     report = Report()
     actual_path = Path(output) if output else Path(repo or ".") / "AGENTS.md"
+    if project is None:
+        project = project_from_file(actual_path)
+        if project is None:
+            report.ok = False
+            report.problems.append(
+                f"{actual_path}: cannot infer the project; run `ordnung compose`"
+                " or pass --project"
+            )
+            return report
     try:
         expected = compose(root, project)
     except Exception as exc:  # a broken source is also a failed check
@@ -66,4 +77,9 @@ def check(
         if section not in expected:
             report.ok = False
             report.problems.append(f"composed AGENTS.md missing required section: {section}")
+    if output is None:
+        repo_path = Path(repo or ".")
+        for problem in skills_in_sync(root, repo_path, declared_skills(root, project)):
+            report.ok = False
+            report.problems.append(problem)
     return report

@@ -49,14 +49,6 @@ AGENTS.md                this repo, governed by its own system (dogfooded)
 
 ## Usage
 
-Install the CLI from a clone of this repo (editable, so `git pull` is the
-update mechanism):
-
-    uv tool install -e .
-
-For development of ordnung itself: `uv sync`, then `uv run pytest -q` and
-`uv run ordnung ...`.
-
 Point any project at this system:
 
 1. Draft the project's delta (`projects/<name>.md`; the `project-onboarding`
@@ -65,7 +57,15 @@ Point any project at this system:
        ordnung compose --project <name> --repo <path-to-project>
 
    A delta may start with its own `## Language:` section to override the
-   language template when its default commands would not run there.
+   language template when its default commands would not run there. Its
+   frontmatter may declare `skills:` (comma-separated); compose installs
+   them into the repo's `.agents/skills/`.
+
+   Inside a governed repo, both commands infer the project from the composed
+   AGENTS.md title, so re-composing and checking are zero-argument:
+
+       ordnung compose        # recompose the repo you are in
+       ordnung check          # drift gate, budget, and skills sync
 2. Keep skills portable: copy or symlink them into a project's
    `.agents/skills/` (project scope) or `~/.agents/skills/` (user scope). Vibe
    Code discovers both; they also work with other agentskills.io-compatible agents.

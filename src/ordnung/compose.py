@@ -34,6 +34,7 @@ class Delta:
     project: str
     language: str
     section: str
+    skills: tuple[str, ...] = ()
 
 
 def load_delta(delta_path: Path) -> Delta:
@@ -59,7 +60,27 @@ def load_delta(delta_path: Path) -> Delta:
     section = "\n".join(lines[end + 1 :]).strip("\n")
     if not section:
         raise ComposeError(f"{delta_path}: empty project section")
-    return Delta(project=meta["project"], language=meta["language"], section=section)
+    skills = tuple(name.strip() for name in meta.get("skills", "").split(",") if name.strip())
+    return Delta(
+        project=meta["project"], language=meta["language"], section=section, skills=skills
+    )
+
+
+def project_from_file(path: Path) -> str | None:
+    """Infer the project name from a composed file's title line."""
+    if not path.exists():
+        return None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if lines:
+        match = re.match(r"^# AGENTS\.md: (.+)$", lines[0])
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+def declared_skills(root: Path, project: str) -> tuple[str, ...]:
+    """The project-scope skills declared in the delta's frontmatter."""
+    return load_delta(Path(root) / "projects" / f"{project}.md").skills
 
 
 def _body(markdown: str) -> str:

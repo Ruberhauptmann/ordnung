@@ -36,6 +36,8 @@ slop case study: files short, scannable, under the core budgets.
 - Compose the fixture's AGENTS.md: `ordnung compose --project fixture
   --output evals/fixture-agents.md`
 - Drift gate: `ordnung check --project fixture --output evals/fixture-agents.md`
+- In a governed repo: `ordnung check` (project inferred from the AGENTS.md
+  title) covers drift, budget, and declared-skills sync
 - Validate skills: check every `skills/*/SKILL.md` for required frontmatter.
 
 ### Git conventions
@@ -53,4 +55,3 @@ propagates into every governed project.
 The universal definition from `core/AGENTS.core.md` applies. For this repo
 specifically: composed sections match the central sources, documented commands
 exist, and cross-links between files resolve.
-

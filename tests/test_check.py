@@ -61,3 +61,19 @@ def test_check_supports_explicit_output(tmp_path: Path) -> None:
     out.parent.mkdir()
     out.write_text(compose(root, "alpha"), encoding="utf-8")
     assert check(root, "alpha", output=out).ok
+
+
+def test_check_infers_project_from_title(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    repo = write_governed_repo(tmp_path, root)
+    assert check(root, None, repo=repo).ok
+
+
+def test_check_cannot_infer_without_title(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# unrelated file\n", encoding="utf-8")
+    report = check(root, None, repo=repo)
+    assert not report.ok
+    assert any("infer" in problem for problem in report.problems)

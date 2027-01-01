@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from ordnung.compose import ComposeError, compose, load_delta
+from ordnung.compose import ComposeError, compose, load_delta, project_from_file
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -100,6 +100,29 @@ def test_delta_language_override_replaces_template(tmp_path: Path) -> None:
     assert "## Language: Python" in text
     assert "Type hints everywhere" not in text, "template language section leaked in"
     assert "## This project" in text
+
+
+def test_load_delta_parses_declared_skills(tmp_path: Path) -> None:
+    delta = tmp_path / "skilled.md"
+    delta.write_text(
+        "---\nproject: skilled\nlanguage: python\nskills: one, two , three\n---\n\n"
+        "## This project\n\nskilled.\n",
+        encoding="utf-8",
+    )
+    assert load_delta(delta).skills == ("one", "two", "three")
+
+
+def test_project_from_file_infers_name(tmp_path: Path) -> None:
+    composed = tmp_path / "AGENTS.md"
+    composed.write_text("# AGENTS.md: alpha\n\nbody\n", encoding="utf-8")
+    assert project_from_file(composed) == "alpha"
+
+
+def test_project_from_file_returns_none(tmp_path: Path) -> None:
+    untitled = tmp_path / "AGENTS.md"
+    untitled.write_text("# Some other title\n", encoding="utf-8")
+    assert project_from_file(untitled) is None
+    assert project_from_file(tmp_path / "missing.md") is None
 
 
 def test_real_repo_fixture_composes() -> None:

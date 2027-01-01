@@ -1,6 +1,7 @@
 ---
 project: saboga-api
 language: python
+skills: slop-audit, self-review, debug-loop, tdd-loop, adr-write
 ---
 
 ## Language: Python

@@ -6,7 +6,9 @@ text in the system; everything else composes from `core/` and `templates/`.
 A delta file contains:
 
 - Frontmatter: `project:` (must match the filename) and `language:` (a
-  `templates/<language>.md` must exist)
+  `templates/<language>.md` must exist); optional `skills:` (comma-separated)
+  declares the project-scope skills `ordnung compose` installs into the
+  repo's `.agents/skills/` and `ordnung check` keeps in sync
 - What the project is (2-3 lines)
 - The exact "## This project" section of its composed `AGENTS.md`, filled in
   from `templates/project.md` (repository map, invariants, testing philosophy,

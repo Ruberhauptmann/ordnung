@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 from ordnung.check import check
-from ordnung.compose import ComposeError, compose
+from ordnung.compose import ComposeError, compose, declared_skills, project_from_file
+from ordnung.skills import install_skills
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -20,7 +21,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--project", required=True, help="project id; delta at projects/<id>.md")
+        p.add_argument(
+            "--project",
+            default=None,
+            help="project id; inferred from the composed AGENTS.md when omitted",
+        )
         p.add_argument(
             "--root",
             type=Path,
@@ -57,23 +62,38 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "compose":
-            text = compose(args.root, args.project)
+            target = _target(args)
+            project = args.project or project_from_file(target)
+            if project is None:
+                print(
+                    "error: no --project given and no composed AGENTS.md to infer"
+                    " the project from; pass --project",
+                    file=sys.stderr,
+                )
+                return 2
+            text = compose(args.root, project)
             if args.stdout:
                 sys.stdout.write(text)
             else:
-                target = _target(args)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text, encoding="utf-8")
-                print(f"composed {args.project} -> {target}")
+                print(f"composed {project} -> {target}")
+                if not args.output:
+                    installed = install_skills(
+                        args.root, args.repo or Path.cwd(), declared_skills(args.root, project)
+                    )
+                    if installed:
+                        print(f"installed skills: {', '.join(installed)}")
             return 0
-        report = check(args.root, args.project, repo=args.repo, output=args.output)
+        project = args.project or project_from_file(_target(args))
+        report = check(args.root, project, repo=args.repo, output=args.output)
     except ComposeError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     for problem in report.problems:
         print(f"problem: {problem}", file=sys.stderr)
     if report.ok:
-        print(f"check: green ({args.project})")
+        print(f"check: green ({project or 'unknown'})")
     return 0 if report.ok else 1
 
 
